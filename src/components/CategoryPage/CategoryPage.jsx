@@ -72,11 +72,16 @@ export default function CategoryPage() {
             )}
             <NavLink to={`/details/${product._id}`}>
               <div className=" overflow-hidden mb-4 rounded-md aspect-2/3 ">
-                <img
+                {/* <img
                   src={product.colors[0].image}
                   alt=""
                   className="image w-full h-full object-cover"
-                />
+                /> */}
+                <img
+  src={product.colors?.[0]?.images?.[0] || ""}
+  alt={product.name}
+  className="image w-full h-full object-cover"
+/>
               </div>
               <div className="text-sm">
                 <h3 className="capitalize font-medium text-burgundy truncate ">

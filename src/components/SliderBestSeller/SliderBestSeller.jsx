@@ -98,7 +98,8 @@ export default function SliderBestSeller() {
                   {/* حاوية الصورة - مع حواف دائرية ممتازة ونسبة طول مثالية للملابس */}
                   <div className="overflow-hidden mb-3 rounded-2xl aspect-3/4 bg-slate-50">
                     <img
-                      src={product.colors?.[0]?.image}
+                      // src={product.colors?.[0]?.image}
+                      src={product.colors?.[0]?.images?.[0] || ""}
                       alt={product.name}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 "
                     />

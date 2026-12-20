@@ -7,6 +7,11 @@ import Loading from "../Loading/Loading";
 import { toast } from "sonner";
 import { Store } from "../../context/StoreProvider";
 import { Helmet } from "react-helmet-async"; // مستوردة بالفعل وممتازة
+import SliderImport from "react-slick";
+
+const Slider = SliderImport.default || SliderImport;
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
 
 export default function ProductDetails() {
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
@@ -91,7 +96,7 @@ export default function ProductDetails() {
   //     cartId: cartId,
   //     productId: data?._id || id,
   //     color: data?.colors?.[selectedColorIndex]?.color,
-  //     image: data?.colors?.[selectedColorIndex]?.image,
+  //     image: data?.colors?.[selectedColorIndex]?.images[0],
   //     price: data?.price,
   //     quantity: quantity,
   //     size: selectedSize || null,
@@ -117,7 +122,7 @@ export default function ProductDetails() {
   //     cartId: cartId,
   //     productId: data?._id || id,
   //     color: data?.colors?.[selectedColorIndex]?.color,
-  //     image: data?.colors?.[selectedColorIndex]?.image,
+  //     image: data?.colors?.[selectedColorIndex]?.images[0],
   //     price: data?.price,
   //     quantity: quantity,
   //     size: selectedSize || null,
@@ -126,8 +131,6 @@ export default function ProductDetails() {
 
   //   addToCartMutation.mutate(productPayload);
   // };\\\
-
-
 
   // const handleAddToCart = () => {
   //   if (!isBlouse && !selectedSize) {
@@ -144,7 +147,7 @@ export default function ProductDetails() {
   //     cartId,
   //     productId: data?._id || id,
   //     color: data?.colors?.[selectedColorIndex]?.color,
-  //     image: data?.colors?.[selectedColorIndex]?.image,
+  //     image: data?.colors?.[selectedColorIndex]?.images[0],
   //     price: data?.price,
   //     quantity,
   //     size: selectedSize || null,
@@ -154,40 +157,38 @@ export default function ProductDetails() {
   //   addToCartMutation.mutate(productPayload);
   // };
 
+  const handleAddToCart = () => {
+    // كل المنتجات بما فيها البلوزات لازم تختار مقاس
+    if (!selectedSize) {
+      toast.error("Please choose size first");
+      return;
+    }
 
+    // الأطوال مطلوبة لكل المنتجات ما عدا البلوزات
+    if (!isBlouse && !selectedLength) {
+      toast.error("Please choose length first");
+      return;
+    }
 
+    const productPayload = {
+      cartId,
+      productId: data?._id || id,
+      color: data?.colors?.[selectedColorIndex]?.color,
+      // image: data?.colors?.[selectedColorIndex]?.images[0],
+      image: data?.colors?.[selectedColorIndex]?.images?.[0],
+      price: data?.price,
+      quantity,
+      size: selectedSize,
+      length: isBlouse ? null : selectedLength,
+    };
 
-const handleAddToCart = () => {
-  // كل المنتجات بما فيها البلوزات لازم تختار مقاس
-  if (!selectedSize) {
-    toast.error("Please choose size first");
-    return;
-  }
-
-  // الأطوال مطلوبة لكل المنتجات ما عدا البلوزات
-  if (!isBlouse && !selectedLength) {
-    toast.error("Please choose length first");
-    return;
-  }
-
-  const productPayload = {
-    cartId,
-    productId: data?._id || id,
-    color: data?.colors?.[selectedColorIndex]?.color,
-    image: data?.colors?.[selectedColorIndex]?.image,
-    price: data?.price,
-    quantity,
-    size: selectedSize,
-    length: isBlouse ? null : selectedLength,
+    addToCartMutation.mutate(productPayload);
   };
-
-  addToCartMutation.mutate(productPayload);
-};
-
 
   if (isLoading) {
     return <Loading />;
   }
+  const currentColorImages = data?.colors?.[selectedColorIndex]?.images || [];
 
   // تحديد ما إذا كان اللون الحالي المختار متوفر في المخزن
   const isCurrentColorInStock = data?.colors?.[selectedColorIndex]?.inStock;
@@ -197,7 +198,8 @@ const handleAddToCart = () => {
   const productDesc =
     data?.description ||
     "تسوقي أحدث الفساتين والملابس النسائية الأنيقة من متجر روزالين.";
-  const productImage = data?.colors?.[selectedColorIndex]?.image || "";
+  // const productImage = data?.colors?.[selectedColorIndex]?.images[0] || "";
+  const productImage = currentColorImages[0] || "";
   const productUrl = `https://rozalin-store.com/product/${id}`;
 
   const handleShare = async () => {
@@ -238,6 +240,16 @@ const handleAddToCart = () => {
   const isBlouse = categories.some(
     (category) => category?.toLowerCase() === "blouses",
   );
+
+  const sliderSettings = {
+    dots: currentColorImages.length > 1,
+    arrows: currentColorImages.length > 1,
+    infinite: currentColorImages.length > 1,
+    speed: 400,
+    slidesToShow: 1,
+    slidesToScroll: 1,
+    adaptiveHeight: false,
+  };
 
   return (
     <div className="padding ">
@@ -286,6 +298,40 @@ const handleAddToCart = () => {
       )}
 
       <div className="grid md:grid-cols-2 grid-cols-1 gap-y-6 pb-12">
+        {/* <div className="w-full md:w-8/12 overflow-hidden mx-auto relative aspect-2/3 bg-gray-100 rounded-md">
+          {!isCurrentColorInStock && (
+            <span className="absolute bg-red-500 z-50 top-7 -right-8 px-2 py-0.5 w-36 text-center rotate-45 text-white text-sm">
+              Sold out
+            </span>
+          )}
+
+          {isImageLoading && prevImage && (
+            <img
+              src={prevImage}
+              alt="previous color"
+              className="absolute inset-0 object-cover w-full h-full"
+            />
+          )}
+
+          {isImageLoading && (
+            <div className="absolute inset-0 w-full h-full bg-white/40  z-10 flex items-center justify-center animate-pulse">
+              <div className="w-8 h-8 border-4 border-neutral-300 border-t-burgundy rounded-full animate-spin"></div>
+            </div>
+          )}
+
+          <img
+            src={data?.colors?.[selectedColorIndex]?.images[0]}
+            alt={data?.name}
+            onLoad={() => {
+              setIsImageLoading(false);
+              setPrevImage("");
+            }}
+            className={`object-cover w-full h-full relative z-0 transition-opacity duration-500 ${
+              isImageLoading ? "opacity-0" : "opacity-100"
+            }`}
+          />
+        </div> */}
+
         <div className="w-full md:w-8/12 overflow-hidden mx-auto relative aspect-2/3 bg-gray-100 rounded-md">
           {!isCurrentColorInStock && (
             <span className="absolute bg-red-500 z-50 top-7 -right-8 px-2 py-0.5 w-36 text-center rotate-45 text-white text-sm">
@@ -293,35 +339,44 @@ const handleAddToCart = () => {
             </span>
           )}
 
-          {/* ١. الصورة القديمة: بتفضل ظهرت في الخلفية طالما الصورة الجديدة لسه بتحمل */}
+          {/* الصورة القديمة أثناء تحميل صور اللون الجديد */}
           {isImageLoading && prevImage && (
             <img
               src={prevImage}
               alt="previous color"
-              className="absolute inset-0 object-cover w-full h-full" // عملنا  خفيف عشان اليوزر يعرف إنها بتتغير
+              className="absolute inset-0 object-cover w-full h-full z-10"
             />
           )}
 
-          {/* ٢. طبقة الـ Loader الشفافة وفوقها الـ Spinner */}
+          {/* Loader */}
           {isImageLoading && (
-            <div className="absolute inset-0 w-full h-full bg-white/40  z-10 flex items-center justify-center animate-pulse">
-              {/* مؤشر دوران نبيتي ناعم فوق الطبقة الشفافة */}
+            <div className="absolute inset-0 w-full h-full bg-white/40 z-20 flex items-center justify-center animate-pulse">
               <div className="w-8 h-8 border-4 border-neutral-300 border-t-burgundy rounded-full animate-spin"></div>
             </div>
           )}
 
-          {/* ٣. الصورة الجديدة: بتفتح بنعومة أول ما تخلص تحميل */}
-          <img
-            src={data?.colors?.[selectedColorIndex]?.image}
-            alt={data?.name}
-            onLoad={() => {
-              setIsImageLoading(false);
-              setPrevImage(""); // بنصفر الصورة القديمة بعد النجاح
-            }}
-            className={`object-cover w-full h-full relative z-0 transition-opacity duration-500 ${
-              isImageLoading ? "opacity-0" : "opacity-100"
-            }`}
-          />
+          {/* React Slick */}
+          <Slider key={selectedColorIndex} {...sliderSettings}>
+            {currentColorImages.map((image, index) => (
+              <div key={`${selectedColorIndex}-${index}`}>
+                <img
+                  src={image}
+                  alt={`${data?.name} - ${index + 1}`}
+                  onLoad={() => {
+                    setIsImageLoading(false);
+                    setPrevImage("");
+                  }}
+                  onError={() => {
+                    setIsImageLoading(false);
+                    setPrevImage("");
+                  }}
+                  className={`w-full aspect-2/3 object-cover transition-opacity duration-500 ${
+                    isImageLoading ? "opacity-0" : "opacity-100"
+                  }`}
+                />
+              </div>
+            ))}
+          </Slider>
         </div>
 
         {/* data */}
@@ -377,15 +432,24 @@ const handleAddToCart = () => {
             {data?.colors.map((c, index) => (
               <h4
                 key={index}
+                // onClick={() => {
+                //   if (selectedColorIndex === index) return;
+
+                //   const currentImg =
+                //     data?.colors?.[selectedColorIndex]?.images[0];
+                //   setPrevImage(currentImg);
+
+                //   setSelectedColorIndex(index);
+                //   setIsImageLoading(true);
+                //   scrollToTop();
+                // }}
                 onClick={() => {
-                  // 👈 الشرط المنقذ: لو ضغط على نفس اللون المختار حالياً، اخرج فوراً ومتعملش حاجة
                   if (selectedColorIndex === index) return;
 
-                  // 1. احفظ الصورة الحالية قبل ما نغير اللون
-                  const currentImg = data?.colors?.[selectedColorIndex]?.image;
-                  setPrevImage(currentImg);
+                  const currentImg =
+                    data?.colors?.[selectedColorIndex]?.images?.[0];
 
-                  // 2. غير اللون وشغل الـ loader
+                  setPrevImage(currentImg || "");
                   setSelectedColorIndex(index);
                   setIsImageLoading(true);
                   scrollToTop();

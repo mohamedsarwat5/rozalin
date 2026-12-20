@@ -369,7 +369,6 @@ export default function Checkout() {
             Continue Shopping
           </button>
         </div>
-
       )}
       <SuccessModal isOpen={isModalOpen} onClose={handleCloseModal} />
     </div>
