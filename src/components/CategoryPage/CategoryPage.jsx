@@ -78,10 +78,14 @@ export default function CategoryPage() {
                   className="image w-full h-full object-cover"
                 /> */}
                 <img
-  src={product.colors?.[0]?.images?.[0] || ""}
-  alt={product.name}
-  className="image w-full h-full object-cover"
-/>
+                  // src={product.colors?.[0]?.images?.[0] || ""}
+                  src={
+                    product.colors?.[0]?.images?.[0] ||
+                    product.colors?.[0]?.image
+                  }
+                  alt={product.name}
+                  className="image w-full h-full object-cover"
+                />
               </div>
               <div className="text-sm">
                 <h3 className="capitalize font-medium text-burgundy truncate ">

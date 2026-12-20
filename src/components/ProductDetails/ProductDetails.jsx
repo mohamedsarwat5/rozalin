@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
-import { Share2, ShoppingBag } from "lucide-react";
+import { Share2, ShoppingBag, ChevronLeft, ChevronRight } from "lucide-react";
 import React, { useState, useContext } from "react";
 import { useParams } from "react-router-dom";
 import Loading from "../Loading/Loading";
@@ -12,7 +12,27 @@ import SliderImport from "react-slick";
 const Slider = SliderImport.default || SliderImport;
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
+const NextArrow = ({ onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="custom-arrow custom-next"
+    aria-label="Next image"
+  >
+    <ChevronRight size={24} />
+  </button>
+);
 
+const PrevArrow = ({ onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="custom-arrow custom-prev"
+    aria-label="Previous image"
+  >
+    <ChevronLeft size={24} />
+  </button>
+);
 export default function ProductDetails() {
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
   const [isImageLoading, setIsImageLoading] = useState(true);
@@ -188,7 +208,14 @@ export default function ProductDetails() {
   if (isLoading) {
     return <Loading />;
   }
-  const currentColorImages = data?.colors?.[selectedColorIndex]?.images || [];
+  // const currentColorImages = data?.colors?.[selectedColorIndex]?.images || [];
+  const currentColor = data?.colors?.[selectedColorIndex];
+
+  const currentColorImages = currentColor?.images?.length
+    ? currentColor.images
+    : currentColor?.image
+      ? [currentColor.image]
+      : [];
 
   // تحديد ما إذا كان اللون الحالي المختار متوفر في المخزن
   const isCurrentColorInStock = data?.colors?.[selectedColorIndex]?.inStock;
@@ -241,14 +268,29 @@ export default function ProductDetails() {
     (category) => category?.toLowerCase() === "blouses",
   );
 
+  // const sliderSettings = {
+  //   dots: currentColorImages.length > 1,
+  //   arrows: currentColorImages.length > 1,
+  //   dots: true,
+  //   arrows: true,
+  //   infinite: true,
+  //   speed: 300,
+  //   slidesToShow: 1,
+  //   slidesToScroll: 1,
+  //   adaptiveHeight: false,
+  //   autoplay:ture,
+  // };
+
   const sliderSettings = {
     dots: currentColorImages.length > 1,
     arrows: currentColorImages.length > 1,
     infinite: currentColorImages.length > 1,
-    speed: 400,
+    speed: 300,
     slidesToShow: 1,
     slidesToScroll: 1,
     adaptiveHeight: false,
+    nextArrow: <NextArrow />,
+    prevArrow: <PrevArrow />,
   };
 
   return (
@@ -297,7 +339,7 @@ export default function ProductDetails() {
         </Helmet>
       )}
 
-      <div className="grid md:grid-cols-2 grid-cols-1 gap-y-6 pb-12">
+      <div className="grid md:grid-cols-2 grid-cols-1 gap-y-6 pb-12 overflow-hidden">
         {/* <div className="w-full md:w-8/12 overflow-hidden mx-auto relative aspect-2/3 bg-gray-100 rounded-md">
           {!isCurrentColorInStock && (
             <span className="absolute bg-red-500 z-50 top-7 -right-8 px-2 py-0.5 w-36 text-center rotate-45 text-white text-sm">
@@ -332,13 +374,7 @@ export default function ProductDetails() {
           />
         </div> */}
 
-        <div className="w-full md:w-8/12 overflow-hidden mx-auto relative aspect-2/3 bg-gray-100 rounded-md">
-          {!isCurrentColorInStock && (
-            <span className="absolute bg-red-500 z-50 top-7 -right-8 px-2 py-0.5 w-36 text-center rotate-45 text-white text-sm">
-              Sold out
-            </span>
-          )}
-
+        <div className="w-full md:w-8/12  mx-auto relative aspect-2/3 bg-gray-100 rounded-md">
           {/* الصورة القديمة أثناء تحميل صور اللون الجديد */}
           {isImageLoading && prevImage && (
             <img
@@ -356,9 +392,18 @@ export default function ProductDetails() {
           )}
 
           {/* React Slick */}
-          <Slider key={selectedColorIndex} {...sliderSettings}>
+          <Slider
+            className="product-details-slider"
+            key={selectedColorIndex}
+            {...sliderSettings}
+          >
             {currentColorImages.map((image, index) => (
-              <div key={`${selectedColorIndex}-${index}`}>
+              <div className="relative overflow-hidden" key={`${selectedColorIndex}-${index}`}>
+                {!isCurrentColorInStock && (
+                  <span className="absolute bg-red-500 z-50 top-7 -right-8 px-2 py-0.5 w-36 text-center rotate-45 text-white text-sm">
+                    Sold out
+                  </span>
+                )}
                 <img
                   src={image}
                   alt={`${data?.name} - ${index + 1}`}

@@ -99,7 +99,15 @@ export default function SliderBestSeller() {
                   <div className="overflow-hidden mb-3 rounded-2xl aspect-3/4 bg-slate-50">
                     <img
                       // src={product.colors?.[0]?.image}
-                      src={product.colors?.[0]?.images?.[0] || ""}
+                      src={
+                        product.colors?.[0]?.images?.[0] ||
+                        product.colors?.[0]?.image
+                      }
+                      // src={
+                      //   product.colors?.[0]?.images?.[0] ||
+                      //   product.colors?.[0]?.image ||
+                      //   null
+                      // }
                       alt={product.name}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 "
                     />
@@ -120,17 +128,19 @@ export default function SliderBestSeller() {
                     {/* السعر والتقييم على نفس السطر */}
                     <div className="flex items-center justify-between pt-1">
                       <div className="flex items-center space-x-3 text-sm">
-                    <h5
-                      className={`font-medium ${product.onSale ? "line-through text-slate-500" : ""}`}
-                    >
-                      {product.price} LE
-                    </h5>
-                    {product.onSale ? (
-                      <h5 className="font-medium">{product.salePrice} LE</h5>
-                    ) : (
-                      ""
-                    )}
-                  </div>
+                        <h5
+                          className={`font-medium ${product.onSale ? "line-through text-slate-500" : ""}`}
+                        >
+                          {product.price} LE
+                        </h5>
+                        {product.onSale ? (
+                          <h5 className="font-medium">
+                            {product.salePrice} LE
+                          </h5>
+                        ) : (
+                          ""
+                        )}
+                      </div>
 
                       {/* التقييم محاذى لليمين تماماً */}
                       <div className="flex items-center gap-1 text-xs text-gray-500 font-medium">

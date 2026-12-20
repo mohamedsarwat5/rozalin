@@ -179,3 +179,87 @@ body {
   right: 15%;
   animation-delay: .3s;
 }
+
+/* Product Details Slider */
+/* .product-details-slider .slick-prev,
+.product-details-slider .slick-next {
+  z-index: 30;
+  width: 35px;
+  height: 35px;
+}
+
+.product-details-slider .slick-prev {
+  left: 10px;
+}
+
+.product-details-slider .slick-next {
+  right: 10px;
+}
+
+.product-details-slider .slick-prev::before,
+.product-details-slider .slick-next::before {
+  font-size: 30px;
+  color: #80002087;
+  opacity: 1;
+} */
+
+.product-details-slider {
+  position: relative;
+}
+
+.product-details-slider .custom-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+
+  color: #800020;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(128, 0, 32, 0.15);
+  border-radius: 50%;
+
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.product-details-slider .custom-arrow:hover {
+  background: #800020;
+  color: white;
+}
+
+.product-details-slider .custom-prev {
+  left: 12px;
+}
+
+.product-details-slider .custom-next {
+  right: 12px;
+}
+
+/* إخفاء الأسهم الافتراضية */
+.product-details-slider .slick-prev::before,
+.product-details-slider .slick-next::before {
+  display: none;
+}
+
+.product-details-slider .slick-dots {
+  /* bottom: 10px; */
+  z-index: 30;
+}
+
+.product-details-slider .slick-dots li button::before {
+  color: #800020;
+  opacity: 0.6;
+  font-size: 10px;
+}
+
+.product-details-slider .slick-dots li.slick-active button::before {
+  color: #800020;
+  opacity: 1;
+}
