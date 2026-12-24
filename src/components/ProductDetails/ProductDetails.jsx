@@ -35,8 +35,8 @@ const PrevArrow = ({ onClick }) => (
 );
 export default function ProductDetails() {
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
-  const [isImageLoading, setIsImageLoading] = useState(true);
-  const [prevImage, setPrevImage] = useState("");
+  // const [isImageLoading, setIsImageLoading] = useState(true);
+  // const [prevImage, setPrevImage] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedLength, setSelectedLength] = useState("");
   const [quantity, setQuantity] = useState(1);
@@ -51,9 +51,9 @@ export default function ProductDetails() {
     localStorage.setItem("cartId", cartId);
   }
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  // const scrollToTop = () => {
+  //   window.scrollTo({ top: 0, behavior: "smooth" });
+  // };
   const baseUrl = import.meta.env.VITE_BASE_URL;
 
   // 1. جلب تفاصيل المنتج
@@ -210,13 +210,39 @@ export default function ProductDetails() {
     return <Loading />;
   }
   // const currentColorImages = data?.colors?.[selectedColorIndex]?.images || [];
-  const currentColor = data?.colors?.[selectedColorIndex];
+  // const currentColor = data?.colors?.[selectedColorIndex];
 
-  const currentColorImages = currentColor?.images?.length
-    ? currentColor.images
-    : currentColor?.image
-      ? [currentColor.image]
+  // const currentColorImages = currentColor?.images?.length
+  //   ? currentColor.images
+  //   : currentColor?.image
+  //     ? [currentColor.image]
+  //     : [];
+
+
+  // صور اللون المختار للكارت
+const currentColor = data?.colors?.[selectedColorIndex];
+
+const currentColorImages = currentColor?.images?.length
+  ? currentColor.images
+  : currentColor?.image
+    ? [currentColor.image]
+    : [];
+
+// تجميع صور كل الألوان للـ Carousel
+const allProductImages = (data?.colors || []).flatMap((color) => {
+  const images = color.images?.length
+    ? color.images
+    : color.image
+      ? [color.image]
       : [];
+
+  return images
+    .filter(Boolean)
+    .map((image) => ({
+      image,
+      color: color.color,
+    }));
+});
 
   // تحديد ما إذا كان اللون الحالي المختار متوفر في المخزن
   const isCurrentColorInStock = data?.colors?.[selectedColorIndex]?.inStock;
@@ -227,7 +253,8 @@ export default function ProductDetails() {
     data?.description ||
     "تسوقي أحدث الفساتين والملابس النسائية الأنيقة من متجر روزالين.";
   // const productImage = data?.colors?.[selectedColorIndex]?.images[0] || "";
-  const productImage = currentColorImages[0] || "";
+  // const productImage = currentColorImages[0] || "";
+  const productImage = allProductImages[0]?.image || "";
   const productUrl = `https://rozalin-store.com/product/${id}`;
 
   const handleShare = async () => {
@@ -282,17 +309,29 @@ export default function ProductDetails() {
   //   autoplay:ture,
   // };
 
-  const sliderSettings = {
-    dots: currentColorImages.length > 1,
-    arrows: currentColorImages.length > 1,
-    infinite: currentColorImages.length > 1,
-    speed: 300,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    adaptiveHeight: false,
-    nextArrow: <NextArrow />,
-    prevArrow: <PrevArrow />,
-  };
+  // const sliderSettings = {
+  //   dots: currentColorImages.length > 1,
+  //   arrows: currentColorImages.length > 1,
+  //   infinite: currentColorImages.length > 1,
+  //   speed: 300,
+  //   slidesToShow: 1,
+  //   slidesToScroll: 1,
+  //   adaptiveHeight: false,
+  //   nextArrow: <NextArrow />,
+  //   prevArrow: <PrevArrow />,
+  // };
+
+const sliderSettings = {
+  arrows: allProductImages.length > 1,
+  infinite: allProductImages.length > 1,
+  speed: 300,
+  slidesToShow: 1,
+  slidesToScroll: 1,
+  adaptiveHeight: false,
+  nextArrow: <NextArrow />,
+  prevArrow: <PrevArrow />,
+};
+
 
   return (
     <div className="padding ">
@@ -375,8 +414,7 @@ export default function ProductDetails() {
           />
         </div> */}
 
-        <div className="w-full md:w-8/12  mx-auto relative aspect-2/3 bg-gray-100 rounded-md">
-          {/* الصورة القديمة أثناء تحميل صور اللون الجديد */}
+        {/* <div className="w-full md:w-8/12  mx-auto relative aspect-2/3 bg-gray-100 rounded-md">
           {isImageLoading && prevImage && (
             <img
               src={prevImage}
@@ -385,14 +423,12 @@ export default function ProductDetails() {
             />
           )}
 
-          {/* Loader */}
           {isImageLoading && (
             <div className="absolute inset-0 w-full h-full bg-white/40 z-20 flex items-center justify-center animate-pulse">
               <div className="w-8 h-8 border-4 border-neutral-300 border-t-burgundy rounded-full animate-spin"></div>
             </div>
           )}
 
-          {/* React Slick */}
           <Slider
             className="product-details-slider"
             key={selectedColorIndex}
@@ -423,7 +459,35 @@ export default function ProductDetails() {
               </div>
             ))}
           </Slider>
-        </div>
+        </div> */}
+
+
+<div className="w-full md:w-8/12 mx-auto relative aspect-2/3 bg-gray-100 rounded-md">
+  {!data?.inStock && (
+    <span className="absolute bg-red-500 z-50 top-7 -right-8 px-2 py-0.5 w-36 text-center rotate-45 text-white text-sm">
+      Sold out
+    </span>
+  )}
+
+  <Slider
+    className="product-details-slider"
+    {...sliderSettings}
+  >
+    {allProductImages.map(({ image, color }, index) => (
+      <div
+        className="relative overflow-hidden"
+        key={`${color}-${index}`}
+      >
+        <img
+          src={image}
+          alt={`${data?.name} - ${color} - ${index + 1}`}
+          className="w-full aspect-2/3 object-cover"
+        />
+      </div>
+    ))}
+  </Slider>
+</div>
+
 
         {/* data */}
         <div>
@@ -489,17 +553,18 @@ export default function ProductDetails() {
                 //   setIsImageLoading(true);
                 //   scrollToTop();
                 // }}
-                onClick={() => {
-                  if (selectedColorIndex === index) return;
+                // onClick={() => {
+                //   if (selectedColorIndex === index) return;
 
-                  const currentImg =
-                    data?.colors?.[selectedColorIndex]?.images?.[0];
+                //   const currentImg =
+                //     data?.colors?.[selectedColorIndex]?.images?.[0];
 
-                  setPrevImage(currentImg || "");
-                  setSelectedColorIndex(index);
-                  setIsImageLoading(true);
-                  scrollToTop();
-                }}
+                //   setPrevImage(currentImg || "");
+                //   setSelectedColorIndex(index);
+                //   setIsImageLoading(true);
+                //   // scrollToTop();
+                // }}
+                onClick={() => setSelectedColorIndex(index)}
                 className={`capitalize py-1 px-4 text-sm rounded-md font-normal border cursor-pointer transition-all ${
                   selectedColorIndex === index
                     ? "bg-burgundy text-white border-burgundy"
