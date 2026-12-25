@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { Share2, ShoppingBag, ChevronLeft, ChevronRight } from "lucide-react";
-import React, { useState, useContext } from "react";
+import React, { useState, useContext, useRef } from "react";
 import { useParams } from "react-router-dom";
 import Loading from "../Loading/Loading";
 import { toast } from "sonner";
@@ -43,6 +43,7 @@ export default function ProductDetails() {
   const { id } = useParams();
   const queryClient = useQueryClient();
   const { setOpennCart } = useContext(Store);
+  const sliderRef = useRef(null);
 
   // الحصول على الـ cartId أو إنشائه إذا لم يكن موجوداً
   let cartId = localStorage.getItem("cartId");
@@ -51,9 +52,9 @@ export default function ProductDetails() {
     localStorage.setItem("cartId", cartId);
   }
 
-  // const scrollToTop = () => {
-  //   window.scrollTo({ top: 0, behavior: "smooth" });
-  // };
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   const baseUrl = import.meta.env.VITE_BASE_URL;
 
   // 1. جلب تفاصيل المنتج
@@ -218,31 +219,28 @@ export default function ProductDetails() {
   //     ? [currentColor.image]
   //     : [];
 
-
   // صور اللون المختار للكارت
-const currentColor = data?.colors?.[selectedColorIndex];
+  const currentColor = data?.colors?.[selectedColorIndex];
 
-const currentColorImages = currentColor?.images?.length
-  ? currentColor.images
-  : currentColor?.image
-    ? [currentColor.image]
-    : [];
-
-// تجميع صور كل الألوان للـ Carousel
-const allProductImages = (data?.colors || []).flatMap((color) => {
-  const images = color.images?.length
-    ? color.images
-    : color.image
-      ? [color.image]
+  const currentColorImages = currentColor?.images?.length
+    ? currentColor.images
+    : currentColor?.image
+      ? [currentColor.image]
       : [];
 
-  return images
-    .filter(Boolean)
-    .map((image) => ({
+  // تجميع صور كل الألوان للـ Carousel
+  const allProductImages = (data?.colors || []).flatMap((color) => {
+    const images = color.images?.length
+      ? color.images
+      : color.image
+        ? [color.image]
+        : [];
+
+    return images.filter(Boolean).map((image) => ({
       image,
       color: color.color,
     }));
-});
+  });
 
   // تحديد ما إذا كان اللون الحالي المختار متوفر في المخزن
   const isCurrentColorInStock = data?.colors?.[selectedColorIndex]?.inStock;
@@ -321,17 +319,16 @@ const allProductImages = (data?.colors || []).flatMap((color) => {
   //   prevArrow: <PrevArrow />,
   // };
 
-const sliderSettings = {
-  arrows: allProductImages.length > 1,
-  infinite: allProductImages.length > 1,
-  speed: 300,
-  slidesToShow: 1,
-  slidesToScroll: 1,
-  adaptiveHeight: false,
-  nextArrow: <NextArrow />,
-  prevArrow: <PrevArrow />,
-};
-
+  const sliderSettings = {
+    arrows: allProductImages.length > 1,
+    infinite: allProductImages.length > 1,
+    speed: 300,
+    slidesToShow: 1,
+    slidesToScroll: 1,
+    adaptiveHeight: false,
+    nextArrow: <NextArrow />,
+    prevArrow: <PrevArrow />,
+  };
 
   return (
     <div className="padding ">
@@ -461,15 +458,14 @@ const sliderSettings = {
           </Slider>
         </div> */}
 
+        <div className="w-full md:w-8/12 mx-auto relative aspect-2/3 bg-gray-100 rounded-md">
+          {!data?.inStock && (
+            <span className="absolute bg-red-500 z-50 top-7 -right-8 px-2 py-0.5 w-36 text-center rotate-45 text-white text-sm">
+              Sold out
+            </span>
+          )}
 
-<div className="w-full md:w-8/12 mx-auto relative aspect-2/3 bg-gray-100 rounded-md">
-  {!data?.inStock && (
-    <span className="absolute bg-red-500 z-50 top-7 -right-8 px-2 py-0.5 w-36 text-center rotate-45 text-white text-sm">
-      Sold out
-    </span>
-  )}
-
-  <Slider
+          {/* <Slider
     className="product-details-slider"
     {...sliderSettings}
   >
@@ -485,9 +481,27 @@ const sliderSettings = {
         />
       </div>
     ))}
-  </Slider>
-</div>
+  </Slider> */}
 
+          <Slider
+            ref={sliderRef}
+            className="product-details-slider"
+            {...sliderSettings}
+          >
+            {allProductImages.map(({ image, color }, index) => (
+              <div
+                className="relative overflow-hidden"
+                key={`${color}-${index}`}
+              >
+                <img
+                  src={image}
+                  alt={`${data?.name} - ${color} - ${index + 1}`}
+                  className="w-full aspect-2/3 object-cover"
+                />
+              </div>
+            ))}
+          </Slider>
+        </div>
 
         {/* data */}
         <div>
@@ -564,7 +578,22 @@ const sliderSettings = {
                 //   setIsImageLoading(true);
                 //   // scrollToTop();
                 // }}
-                onClick={() => setSelectedColorIndex(index)}
+                // onClick={() => setSelectedColorIndex(index)}
+                onClick={() => {
+                  // اختيار اللون للكارت
+                  setSelectedColorIndex(index);
+                  scrollToTop()
+
+                  // نجيب مكان أول صورة للون ده في السلايدر
+                  const imageIndex = allProductImages.findIndex(
+                    (item) => item.color === c.color,
+                  );
+
+                  // نروح للصورة من غير ما نغيّر باقي الصور
+                  if (imageIndex !== -1) {
+                    sliderRef.current?.slickGoTo(imageIndex);
+                  }
+                }}
                 className={`capitalize py-1 px-4 text-sm rounded-md font-normal border cursor-pointer transition-all ${
                   selectedColorIndex === index
                     ? "bg-burgundy text-white border-burgundy"
